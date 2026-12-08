@@ -3,6 +3,7 @@
 #include <new>
 #include <stdexcept>
 #include <string_view>
+#include <vector>
 
 #include "benchmark.hpp"
 #include "input.hpp"
@@ -13,6 +14,7 @@ namespace
     void RunInteractive();
     void ReadAndMultiply(const Algorithm &algorithm);
     void RunBenchmark();
+    std::vector<BenchmarkResult> MeasureOrders(const std::size_t first, const std::size_t last);
 }
 
 int main(const int argc, char **const argv)
@@ -99,8 +101,21 @@ namespace
     {
         PrintBenchmarkHeader();
 
-        for (std::size_t parity = 0; parity < 2; ++parity)
-            for (std::size_t order = 10 + parity; order <= 200 + parity; order += 10)
-                PrintBenchmarkResult(MeasureOrder(order));
+        const auto even = MeasureOrders(10, 200);
+        const auto odd = MeasureOrders(11, 201);
+        PrintBenchmarkLocation(SaveBenchmarkTables(even, odd));
+    }
+
+    std::vector<BenchmarkResult> MeasureOrders(const std::size_t first, const std::size_t last)
+    {
+        std::vector<BenchmarkResult> results;
+
+        for (std::size_t order = first; order <= last; order += 10)
+        {
+            results.push_back(MeasureOrder(order));
+            PrintBenchmarkResult(results.back());
+        }
+
+        return results;
     }
 }

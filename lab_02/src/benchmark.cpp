@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <ctime>
 #include <limits>
+#include <numeric>
 #include <random>
 #include <stdexcept>
 #include <system_error>
@@ -11,6 +12,7 @@
 namespace
 {
     constexpr double MinSeriesSeconds = 0.1;
+    constexpr double MicrosecondsPerMillisecond = 1'000.0;
     using Samples = std::array<double, BenchmarkSeriesCount>;
     using SampleTable = std::array<Samples, AlgorithmCount>;
 
@@ -168,6 +170,10 @@ namespace
         for (std::size_t index = 0; index < AlgorithmCount; ++index)
         {
             Samples &series = *(samples.data() + index);
+            const double totalMicroseconds = std::accumulate(series.begin(), series.end(), 0.0);
+            const double meanMilliseconds = totalMicroseconds / static_cast<double>(series.size())
+                / MicrosecondsPerMillisecond;
+
             std::sort(series.begin(), series.end());
             const double *const times = series.data();
             const std::size_t half = series.size() / 2;
@@ -176,7 +182,7 @@ namespace
             const double upperQuartile = Median(times + (series.size() + 1) / 2, half);
             *(result.rows.data() + index) = {
                 (algorithms + index)->name, Median(times, series.size()),
-                upperQuartile - lowerQuartile, 0.0
+                upperQuartile - lowerQuartile, 0.0, meanMilliseconds
             };
         }
 

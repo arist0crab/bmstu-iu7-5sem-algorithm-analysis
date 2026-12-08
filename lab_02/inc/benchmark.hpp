@@ -13,6 +13,7 @@ struct BenchmarkRow
     double medianMicroseconds;
     double iqrMicroseconds;
     double baseRatio;
+    double meanMilliseconds;
 };
 
 struct BenchmarkResult
